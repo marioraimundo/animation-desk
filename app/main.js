@@ -6,6 +6,16 @@ const { execFile } = require("child_process");
 
 const IS_TEST = process.argv.some((arg) => arg.startsWith("--test") || arg === "--open-xsheet");
 
+// Testes rodam com userData isolado e podem rodar em paralelo.
+if (IS_TEST) {
+  const testKey = (process.argv.find((arg) => arg.startsWith("--test")) || "--test-open")
+    .replace(/[^a-z0-9_-]/gi, "");
+  const testUserData = path.join(os.tmpdir(), "AnimationDesk-tests", testKey);
+  fs.rmSync(testUserData, { recursive: true, force: true });
+  fs.mkdirSync(testUserData, { recursive: true });
+  app.setPath("userData", testUserData);
+}
+
 function focusAfterEffects() {
   const script = `
 Add-Type -TypeDefinition @"
@@ -2479,7 +2489,7 @@ function createWindow() {
   });
 }
 
-const gotSingleInstanceLock = app.requestSingleInstanceLock();
+const gotSingleInstanceLock = IS_TEST ? true : app.requestSingleInstanceLock();
 
 if (!gotSingleInstanceLock) {
   app.quit();

@@ -159,6 +159,8 @@ npm run app -- "<pasta-temporaria>" --test-persist
 `--test-paint` cobre Paint/Unpaint/Ink, Hide lines, Close Gap/Invisible Stroke, paleta, Light Table, Import Image, brush ring e rename.
 `--test-preview` valida o layer de preview da comp; `--test-comp` a sincronização de settings.
 
+Os testes usam um `userData` isolado por flag e não disputam a instância única do app, então os testes somente-leitura (`--test-layout`, `--test-modifiers`, `--test-xsheet`, `--test-paint`, `--test-preview`) podem rodar em paralelo. Os que escrevem no projeto (`--test`, `--test-comp`) devem rodar sozinhos.
+
 ## Estrutura
 
 ```
