@@ -1,0 +1,36 @@
+node_modules/
+dist/
+build/
+vendor/
+.tmp/
+*.log
+*.aex
+*.lib
+*.exp
+*.pdb
+
+# Effect build artifacts
+effect/AnimationDesk/Win/x64/
+effect/AnimationDesk/Win/Debug/
+effect/AnimationDesk/Win/Release/
+effect/AnimationDesk/Win/AnimationDeskPiPL.rc
+
+# Companion app build artifacts
+app/build-src/
+app/dist/
+app/abr-parser.cjs
+
+# Spike artifacts (regeneráveis)
+spikes/ae-bridge/frames/
+spikes/ae-bridge/last-run.txt
+spikes/abr-test/
+spikes/abr-test-v10*/
+spikes/cep-canvas/js/vendor/abr-parser.js
+
+# CEP debug/logs
+.debug
+*.zxp
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionManifest
+    Version="8.0"
+    ExtensionBundleId="com.animationdesk.spike"
+    ExtensionBundleVersion="0.2.0"
+    ExtensionBundleName="Animation Desk"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+  <Author>Animation Desk</Author>
+  <Abstract>Spike de canvas/pressÃ£o para o plugin de animaÃ§Ã£o 2D no After Effects.</Abstract>
+
+  <ExtensionList>
+    <Extension Id="com.animationdesk.spike.panel" Version="0.2.0" />
+  </ExtensionList>
+
+  <ExecutionEnvironment>
+    <HostList>
+      <Host Name="AEFT" Version="[25.0,99.0]" />
+    </HostList>
+    <LocaleList>
+      <Locale Code="All" />
+    </LocaleList>
+    <RequiredRuntimeList>
+      <RequiredRuntime Name="CSXS" Version="12.0" />
+    </RequiredRuntimeList>
+  </ExecutionEnvironment>
+
+  <DispatchInfoList>
+    <Extension Id="com.animationdesk.spike.panel">
+      <DispatchInfo>
+        <Resources>
+          <MainPath>./index.html</MainPath>
+          <ScriptPath>./jsx/host.jsx</ScriptPath>
+          <CEFCommandLine>
+            <Parameter>--enable-nodejs</Parameter>
+            <Parameter>--mixed-context</Parameter>
+          </CEFCommandLine>
+        </Resources>
+
+        <Lifecycle>
+          <AutoVisible>true</AutoVisible>
+        </Lifecycle>
+
+        <UI>
+          <Type>Panel</Type>
+          <Menu>Animation Desk</Menu>
+          <Geometry>
+            <Size>
+              <Height>760</Height>
+              <Width>1100</Width>
+            </Size>
+            <MinSize>
+              <Height>420</Height>
+              <Width>640</Width>
+            </MinSize>
+          </Geometry>
+        </UI>
+      </DispatchInfo>
+    </Extension>
+  </DispatchInfoList>
+</ExtensionManifest>
+

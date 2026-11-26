@@ -1,0 +1,24 @@
+{
+  "name": "animation-desk",
+  "private": true,
+  "main": "app/main.js",
+  "scripts": {
+    "app": "electron app/main.js",
+    "build:abr": "esbuild src/abr/index.ts --bundle --format=iife --global-name=AbrParser --outfile=spikes/cep-canvas/js/vendor/abr-parser.js --platform=browser --external:zlib --external:buffer --external:string_decoder",
+    "build:abr:node": "esbuild src/abr/index.ts --bundle --format=cjs --platform=node --outfile=.tmp/abr-parser.cjs",
+    "build:abr:app": "esbuild src/abr/agpsd.ts --bundle --format=cjs --platform=node --outfile=app/abr-parser.cjs",
+    "build": "npm run build:abr && npm run build:abr:app"
+  },
+  "dependencies": {
+    "@azphalt/importer-abr": "^0.2.2",
+    "ag-psd": "^34.2.3",
+    "fast-png": "^6.1.0",
+    "iconv-lite": "^0.7.3",
+    "kaitai-struct": "^0.10.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "^45.4.1",
+    "esbuild": "^0.25.0"
+  }
+}
