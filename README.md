@@ -102,13 +102,15 @@ cd animation-desk
 npm ci
 ```
 
-Rodar o app em modo desenvolvimento:
+Rodar o app em modo desenvolvimento (o `npm run app` reconstrói a UI antes):
 
 ```powershell
 npm run app
 ```
 
-Build do parser ABR (necessário para a biblioteca de brushes):
+A UI é composta por fragmentos em `spikes/cep-canvas/src/` e concatenada em `spikes/cep-canvas/js/main.js` por `scripts/build-ui.js`. Edite os fragmentos, não o `main.js` gerado. Detalhes em [spikes/cep-canvas/src/README.md](spikes/cep-canvas/src/README.md).
+
+Build da UI e do parser ABR:
 
 ```powershell
 npm run build
@@ -166,7 +168,8 @@ Os testes usam um `userData` isolado por flag e não disputam a instância únic
 ```
 effect/AnimationDesk/     # efeito nativo (C++ / AE SDK)
 app/                      # companion app Electron (main.js)
-spikes/cep-canvas/        # UI compartilhada + extensão CEP (HTML/CSS/JS/JSX)
+spikes/cep-canvas/src/    # fragmentos-fonte da UI (concatenados na ordem)
+spikes/cep-canvas/        # UI compilada + extensão CEP (HTML/CSS/JS/JSX)
 scripts/                  # build, instalação, testes e helpers
 src/abr/                  # parser ABR (licenças em src/abr)
 docs/                     # instalação, manual, arquitetura, pesquisa e backlog
@@ -178,6 +181,7 @@ vendor/                   # AE SDK (gitignored)
 
 - **[docs/INSTALL.md](docs/INSTALL.md)** — instalação, primeiro projeto, update, uninstall e troubleshooting.
 - **[docs/MANUAL.md](docs/MANUAL.md)** — manual de uso e referência de atalhos.
+- [spikes/cep-canvas/src/README.md](spikes/cep-canvas/src/README.md) — mapa dos fragmentos da UI e fluxo de build.
 - [docs/mocha-architecture.md](docs/mocha-architecture.md) — arquitetura e formato do projeto.
 - [docs/cep-bridge.md](docs/cep-bridge.md) — auto-refresh e captura de preview.
 - [docs/backlog.md](docs/backlog.md) — estado atual e próximos passos.

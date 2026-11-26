@@ -4,6 +4,7 @@ build/
 vendor/
 .tmp/
 *.log
+*.tmp
 *.aex
 *.lib
 *.exp

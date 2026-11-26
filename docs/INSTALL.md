@@ -113,15 +113,17 @@ cd animation-desk
 npm ci
 ```
 
-### 4.2. Build do app (parser ABR)
+### 4.2. Build da UI e do parser ABR
+
+A UI é dividida em fragmentos em `spikes/cep-canvas/src/` e concatenada em `spikes/cep-canvas/js/main.js` por `scripts/build-ui.js`. Edite os fragmentos, não o `main.js` gerado.
 
 ```powershell
 npm run build
 ```
 
-Isso gera `spikes/cep-canvas/js/vendor/abr-parser.js` e `app/abr-parser.cjs`.
+Isso gera a UI (`js/main.js`) e o parser ABR (`spikes/cep-canvas/js/vendor/abr-parser.js` e `app/abr-parser.cjs`).
 
-Para rodar o companion em modo desenvolvimento (sem empacotar):
+Para rodar o companion em modo desenvolvimento (o `npm run app` reconstrói a UI antes):
 
 ```powershell
 npm run app
