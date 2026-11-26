@@ -5,6 +5,8 @@
   "scripts": {
     "app": "node scripts/build-ui.js && electron app/main.js",
     "build:ui": "node scripts/build-ui.js",
+    "build:app": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-app.ps1",
+    "test:all": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-all.ps1",
     "build:abr": "esbuild src/abr/index.ts --bundle --format=iife --global-name=AbrParser --outfile=spikes/cep-canvas/js/vendor/abr-parser.js --platform=browser --external:zlib --external:buffer --external:string_decoder",
     "build:abr:node": "esbuild src/abr/index.ts --bundle --format=cjs --platform=node --outfile=.tmp/abr-parser.cjs",
     "build:abr:app": "esbuild src/abr/agpsd.ts --bundle --format=cjs --platform=node --outfile=app/abr-parser.cjs",

@@ -128,14 +128,19 @@ Saída: `build\ae-plugins\AnimationDesk.aex`. Instalação com UAC:
 powershell -ExecutionPolicy Bypass -File scripts\install-effect.ps1
 ```
 
-Empacotar o companion app:
+Empacotar o companion app (build da UI + ABR, sync do `build-src`, packager e cópia opcional):
 
 ```powershell
-npx electron-packager app/build-src AnimationDesk --platform=win32 --arch=x64 `
-  --electron-version=45.4.1 --out=app/dist --overwrite
+powershell -ExecutionPolicy Bypass -File scripts\build-app.ps1 -Install
 ```
 
-O conteúdo de `app/dist/AnimationDesk-win32-x64` é copiado para `Documents\AnimationDesk\`.
+Para instalar também o painel CEP no fim:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-app.ps1 -Install -InstallCep
+```
+
+Sem `-Install`, o script só gera `app/dist/AnimationDesk-win32-x64`.
 
 Instalar/atualizar o painel CEP:
 
@@ -145,7 +150,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-cep.ps1
 
 ## Testes
 
-Os testes abrem o app Electron de verdade e gravam JSON em `Documents\AnimationDesk\`:
+Os testes abrem o app Electron de verdade e gravam JSON em `Documents\AnimationDesk\`. Para rodar tudo (read-only em paralelo + testes que escrevem em sequência):
+
+```powershell
+npm run test:all
+```
+
+Ou individualmente:
 
 ```powershell
 npm run app -- --test

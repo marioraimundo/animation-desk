@@ -153,34 +153,19 @@ O script pede UAC e copia o `.aex` para o MediaCore.
 
 ### 4.5. Empacotar o companion app
 
-O packager usa `app\build-src`, que não é versionado. Sincronize o app e a UI para lá antes de empacotar:
+O script abaixo faz o build da UI/ABR, recria `app\build-src`, roda o packager e copia o resultado para `Documents\AnimationDesk`:
 
 ```powershell
-# Exemplo de sincronização (PowerShell)
-New-Item -ItemType Directory -Force app\build-src\app | Out-Null
-Copy-Item app\main.js, app\abr-parser.cjs app\build-src\app\ -Force
-New-Item -ItemType Directory -Force app\build-src\spikes | Out-Null
-Copy-Item spikes\cep-canvas app\build-src\spikes\ -Recurse -Force
-
-@'
-{
-  "name": "animation-desk-app",
-  "version": "0.1.0",
-  "main": "app/main.js"
-}
-'@ | Set-Content app\build-src\package.json -Encoding UTF8
+powershell -ExecutionPolicy Bypass -File scripts\build-app.ps1 -Install
 ```
 
-> O `app\build-src\package.json` não é versionado. O campo `main` precisa apontar para `app/main.js`.
-
-Empacote:
+Para instalar também o painel CEP no fim:
 
 ```powershell
-npx electron-packager app/build-src AnimationDesk --platform=win32 --arch=x64 `
-  --electron-version=45.4.1 --out=app/dist --overwrite
+powershell -ExecutionPolicy Bypass -File scripts\build-app.ps1 -Install -InstallCep
 ```
 
-Copie o conteúdo de `app\dist\AnimationDesk-win32-x64` para `%USERPROFILE%\Documents\AnimationDesk\`, deixando o `AnimationDesk.exe` na raiz.
+Sem `-Install`, o script só gera `app/dist/AnimationDesk-win32-x64`. Se preferir o processo manual, o `package.json` do `build-src` precisa ser salvo **sem BOM** e com `main` apontando para `app/main.js`.
 
 ### 4.6. Instalar o painel CEP
 
