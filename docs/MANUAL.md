@@ -118,6 +118,8 @@ O layer tem **Hide lines (see fills only)**: mostra só os fills, escondendo as 
 
 - **Alt+Q**: clique num traço para ver os vértices.
 - Arraste vértices; `Ctrl+click` num segmento insere um ponto.
+- **Shift+click** adiciona/remove vértices da seleção; arraste qualquer vértice selecionado para mover o grupo inteiro.
+- `Delete` remove todos os vértices selecionados; **Width** (ou `[`/`]`) aplica a largura a todos.
 - Arraste as alças Bézier; `Alt+drag` move só um lado.
 - Duplo-clique no vértice alterna handles; `Alt+click` remove os handles.
 - **Width** (ou `[`/`]`) edita a largura naquele vértice; **Reset Width** volta à pressão.

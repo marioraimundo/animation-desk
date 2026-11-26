@@ -82,6 +82,9 @@ Atualizado em 25/11/2026, após a sessão de project path por efeito + auto-refr
   `destination-out`, funciona no undo/redo), **Ink** recolore todos os traços da
   cor clicada e **Hide lines** por layer mostra só os fills (flag persistida no
   `project.tsv`, coluna 9). `--test-paint` cobre os três.
+- **Edit Points múltiplo**: **Shift+clique** adiciona/remove vértices, arrastar
+  move o grupo, largura/nudge/Delete aplicam a todos; overlay marca o ativo em
+  laranja e os demais em amarelo. `--test-vertex` cobre.
 - **Paleta editável** no painel Colour: color picker livre (`Current`), **+ Swatch**
   para guardar a cor atual, **− Swatch** e **Reset**; paleta e cor atual persistem
   em `localStorage`. O swatch selecionado ganha um anel branco e o ativo fica com a
@@ -124,8 +127,8 @@ Atualizado em 25/11/2026, após a sessão de project path por efeito + auto-refr
    Próximo: copiar/colar exposição e seleção por coluna no Xsheet.
 6. **Xsheet**: view vertical com colunas por layer, holds, clique no frame e arraste
    vertical para exposição feitos. Próximo: seleção por coluna e drag entre colunas.
-7. **Contour/Centerline**: seleção múltipla de vértices (Shift/lasso), Show
-   Contour Editor Control, Pencil Editor com textura.
+7. **Contour/Centerline**: seleção múltipla de vértices com Shift feita. Faltam
+   lasso de vértices, Show Contour Editor Control e Pencil Editor com textura.
 8. **Paint/Ink**: Paint Unpainted, Unpaint, Ink e Hide lines feitos. Próximo:
    Close Gap dedicado, Stroke invisível, stencil/overlay brush, edit
    gradient/texture e Repaint explícito (hoje o Paint já repinta a zona).

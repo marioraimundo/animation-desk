@@ -292,8 +292,26 @@
         ? state.selectedStrokeIndices[state.selectedStrokeIndices.length - 1]
         : -1;
     }
-    if (state.selectedVertexIndex >= 0 && !drawing.strokes[state.selectedStrokeIndex]) {
+    var restoredStroke = drawing.strokes[state.selectedStrokeIndex];
+    if (!restoredStroke) {
       state.selectedVertexIndex = -1;
+      state.selectedVertexIndices = [];
+    } else {
+      var restoredPoints = restoredStroke.points || [];
+      state.selectedVertexIndices = (state.selectedVertexIndices || []).filter(function (index) {
+        return index < restoredPoints.length;
+      });
+      if (state.selectedVertexIndex >= restoredPoints.length) {
+        state.selectedVertexIndex = state.selectedVertexIndices.length
+          ? state.selectedVertexIndices[state.selectedVertexIndices.length - 1]
+          : -1;
+      }
+      if (state.selectedVertexIndex >= 0 &&
+          state.selectedVertexIndices.indexOf(state.selectedVertexIndex) < 0) {
+        state.selectedVertexIndex = state.selectedVertexIndices.length
+          ? state.selectedVertexIndices[state.selectedVertexIndices.length - 1]
+          : -1;
+      }
     }
     redrawDrawing(drawing);
     persistDrawing(drawing);

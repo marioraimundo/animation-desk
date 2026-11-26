@@ -114,6 +114,7 @@
     selectionLasso: null,
     selectionDrag: null,
     selectedVertexIndex: -1,
+    selectedVertexIndices: [],
     vertexDrag: null
   };
 
@@ -1557,6 +1558,7 @@
     state.selectionLasso = null;
     state.selectionDrag = null;
     state.selectedVertexIndex = -1;
+    state.selectedVertexIndices = [];
     state.vertexDrag = null;
   }
 
@@ -4586,6 +4588,7 @@
     state.selectedStrokeIndices = unique;
     state.selectedStrokeIndex = unique.length ? unique[unique.length - 1] : -1;
     state.selectedVertexIndex = -1;
+    state.selectedVertexIndices = [];
   }
 
   function selectionBounds(drawing, indices) {
@@ -4799,6 +4802,7 @@
       state.selectedStrokeIndex = -1;
       state.selectedStrokeIndices = [];
       state.selectedVertexIndex = -1;
+      state.selectedVertexIndices = [];
       commitHistory(drawing);
       redrawDrawing(drawing);
       persistDrawing(drawing);
@@ -5143,6 +5147,64 @@
     return best;
   }
 
+  function currentVertexStroke() {
+    var drawing = getSelectedDrawing();
+    var index = state.selectedStrokeIndex;
+    if (!drawing || index < 0 || index >= drawing.strokes.length) return null;
+    return drawing.strokes[index];
+  }
+
+  function selectedVertexIndicesFor(stroke) {
+    var target = stroke || currentVertexStroke();
+    var indices = state.selectedVertexIndices || [];
+    if (!target || !target.points) return [];
+
+    var clean = [];
+    for (var i = 0; i < indices.length; i++) {
+      var index = Number(indices[i]);
+      if (index >= 0 && index < target.points.length && clean.indexOf(index) < 0) {
+        clean.push(index);
+      }
+    }
+    clean.sort(function (a, b) { return a - b; });
+    return clean;
+  }
+
+  function setSelectedVertices(indices, stroke) {
+    var target = stroke || currentVertexStroke();
+    var clean = [];
+    if (target && target.points) {
+      for (var i = 0; i < (indices || []).length; i++) {
+        var index = Number(indices[i]);
+        if (index >= 0 && index < target.points.length && clean.indexOf(index) < 0) {
+          clean.push(index);
+        }
+      }
+    }
+    clean.sort(function (a, b) { return a - b; });
+    state.selectedVertexIndices = clean;
+    state.selectedVertexIndex = clean.length ? clean[clean.length - 1] : -1;
+    updateVertexInfo();
+    return clean;
+  }
+
+  function toggleSelectedVertex(index, stroke) {
+    var target = stroke || currentVertexStroke();
+    if (!target || !target.points || index < 0 || index >= target.points.length) return [];
+
+    var list = selectedVertexIndicesFor(target);
+    var position = list.indexOf(index);
+    if (position >= 0) list.splice(position, 1);
+    else list.push(index);
+
+    setSelectedVertices(list, target);
+    if (state.selectedVertexIndices.indexOf(index) >= 0) {
+      state.selectedVertexIndex = index;
+    }
+    updateVertexInfo();
+    return state.selectedVertexIndices;
+  }
+
   function nearestSegment(stroke, point) {
     var points = stroke.points || [];
     var best = null;
@@ -5187,9 +5249,12 @@
 
     var stroke = drawing.strokes[index];
     var vertex = state.selectedVertexIndex;
+    var selectedVertices = selectedVertexIndicesFor(stroke);
+    var selectionLabel = selectedVertices.length > 1
+      ? ' · ' + selectedVertices.length + ' vértices'
+      : (vertex >= 0 ? ' · v' + (vertex + 1) : '');
     els.vertexInfo.textContent = (stroke.tool || 'stroke') + ' · ' +
-      (stroke.points ? stroke.points.length : 0) + ' pts' +
-      (vertex >= 0 ? ' · v' + (vertex + 1) : '');
+      (stroke.points ? stroke.points.length : 0) + ' pts' + selectionLabel;
 
     if (els.convertPath) {
       els.convertPath.classList.toggle('hidden', stroke.tool !== 'shape');
@@ -5244,7 +5309,7 @@
     };
 
     stroke.points.splice(segment + 1, 0, point);
-    state.selectedVertexIndex = segment + 1;
+    setSelectedVertices([segment + 1], stroke);
     commitHistory(drawing);
     redrawDrawing(drawing);
     persistDrawing(drawing);
@@ -5311,16 +5376,34 @@
     var stroke = drawing.strokes[index];
     if (!stroke.points || vertex >= stroke.points.length || stroke.tool === 'shape') return false;
 
-    var point = stroke.points[vertex];
-    if (point.in || point.out) {
-      delete point.in;
-      delete point.out;
-      log('Handles removidos — segmentos retos.', 'ok');
+    var indices = selectedVertexIndicesFor(stroke);
+    if (!indices.length) indices = [vertex];
+    var shouldAdd = !indices.some(function (item) {
+      var point = stroke.points[item];
+      return point && (point.in || point.out);
+    });
+
+    for (var i = 0; i < indices.length; i++) {
+      var point = stroke.points[indices[i]];
+      if (!point) continue;
+      if (shouldAdd) {
+        var tangent = defaultTangent(stroke, indices[i]);
+        point.out = { x: tangent.x, y: tangent.y };
+        point.in = { x: -tangent.x, y: -tangent.y };
+      } else {
+        delete point.in;
+        delete point.out;
+      }
+    }
+
+    if (shouldAdd) {
+      log(indices.length > 1
+        ? 'Handles Bézier criados em ' + indices.length + ' vértices.'
+        : 'Handles Bézier criados.', 'ok');
     } else {
-      var tangent = defaultTangent(stroke, vertex);
-      point.out = { x: tangent.x, y: tangent.y };
-      point.in = { x: -tangent.x, y: -tangent.y };
-      log('Handles Bézier criados.', 'ok');
+      log(indices.length > 1
+        ? 'Handles removidos em ' + indices.length + ' vértices — segmentos retos.'
+        : 'Handles removidos — segmentos retos.', 'ok');
     }
 
     commitHistory(drawing);
@@ -5459,61 +5542,84 @@
   function setSelectedVertexWidth(value, commit) {
     var drawing = getSelectedDrawing();
     var index = state.selectedStrokeIndex;
-    var vertex = state.selectedVertexIndex;
-    if (!drawing || index < 0 || index >= drawing.strokes.length || vertex < 0) return false;
+    if (!drawing || index < 0 || index >= drawing.strokes.length) return false;
 
     var stroke = drawing.strokes[index];
     var polylineWidth = stroke.tool === 'polyline' &&
       (stroke.convertedFrom || (stroke.points || []).some(function (p) { return Number(p.width) > 0; }));
     if ((stroke.tool !== 'brush' && stroke.tool !== 'pencil' && !polylineWidth) ||
-        !stroke.points || vertex >= stroke.points.length) {
+        !stroke.points) {
       return false;
     }
 
+    var indices = selectedVertexIndicesFor(stroke);
+    if (!indices.length && state.selectedVertexIndex >= 0 &&
+        state.selectedVertexIndex < stroke.points.length) {
+      indices = [state.selectedVertexIndex];
+    }
+    if (!indices.length) return false;
+
     var width = clamp(Number(value) || 1, 1, 200);
-    stroke.points[vertex].width = width;
+    for (var i = 0; i < indices.length; i++) {
+      stroke.points[indices[i]].width = width;
+    }
+
     if (commit) {
       commitHistory(drawing);
       persistDrawing(drawing);
       renderTimelineViews();
-      log('Largura do vértice: ' + Math.round(width) + ' px.', 'ok');
+      log('Largura de ' + indices.length + ' vértice(s): ' + Math.round(width) + ' px.', 'ok');
     }
     redrawDrawing(drawing);
     drawPreview();
     if (els.vertexWidthOut) els.vertexWidthOut.textContent = String(Math.round(width));
+    updateVertexInfo();
     return true;
   }
 
   function resetSelectedVertexWidth() {
     var drawing = getSelectedDrawing();
     var index = state.selectedStrokeIndex;
-    var vertex = state.selectedVertexIndex;
-    if (!drawing || index < 0 || index >= drawing.strokes.length || vertex < 0) return false;
+    if (!drawing || index < 0 || index >= drawing.strokes.length) return false;
 
     var stroke = drawing.strokes[index];
-    if (!stroke.points || vertex >= stroke.points.length) return false;
+    if (!stroke.points) return false;
+    var indices = selectedVertexIndicesFor(stroke);
+    if (!indices.length) return false;
 
-    delete stroke.points[vertex].width;
+    for (var i = 0; i < indices.length; i++) {
+      delete stroke.points[indices[i]].width;
+    }
     commitHistory(drawing);
     redrawDrawing(drawing);
     persistDrawing(drawing);
     renderTimelineViews();
     drawPreview();
-    log('Largura do vértice resetada (volta à pressão).', 'ok');
+    log('Largura resetada em ' + indices.length + ' vértice(s) (volta à pressão).', 'ok');
     return true;
   }
 
   function adjustVertexWidth(delta) {
     var drawing = getSelectedDrawing();
     var index = state.selectedStrokeIndex;
-    var vertex = state.selectedVertexIndex;
-    if (!drawing || index < 0 || index >= drawing.strokes.length || vertex < 0) return false;
+    if (!drawing || index < 0 || index >= drawing.strokes.length) return false;
 
     var stroke = drawing.strokes[index];
-    if (!stroke.points || vertex >= stroke.points.length) return false;
+    if (!stroke.points) return false;
+    var indices = selectedVertexIndicesFor(stroke);
+    if (!indices.length) return false;
 
-    var current = pointWidth(stroke, stroke.points[vertex]);
-    return setSelectedVertexWidth(current + delta, true);
+    for (var i = 0; i < indices.length; i++) {
+      var point = stroke.points[indices[i]];
+      point.width = clamp(pointWidth(stroke, point) + delta, 1, 200);
+    }
+    commitHistory(drawing);
+    redrawDrawing(drawing);
+    persistDrawing(drawing);
+    renderTimelineViews();
+    drawPreview();
+    updateVertexInfo();
+    return true;
   }
 
   function convertSelectedShapeToPath() {
@@ -5579,6 +5685,7 @@
 
     drawing.strokes[index] = action;
     state.selectedVertexIndex = -1;
+    state.selectedVertexIndices = [];
     commitHistory(drawing);
     redrawDrawing(drawing);
     persistDrawing(drawing);
@@ -5614,10 +5721,12 @@
     }
 
     ctx.setLineDash([]);
+    var selectedVertices = selectedVertexIndicesFor(stroke);
     for (var j = 0; j < points.length; j++) {
-      var selected = j === state.selectedVertexIndex;
-      var size = selected ? 9 : 7;
-      ctx.fillStyle = selected ? '#ff6b4a' : '#ffffff';
+      var active = j === state.selectedVertexIndex;
+      var selected = active || selectedVertices.indexOf(j) >= 0;
+      var size = active ? 10 : (selected ? 9 : 7);
+      ctx.fillStyle = active ? '#ff6b4a' : (selected ? '#ffd166' : '#ffffff');
       ctx.fillRect(points[j].x - size / 2, points[j].y - size / 2, size, size);
       ctx.strokeStyle = '#ff6b4a';
       ctx.strokeRect(points[j].x - size / 2, points[j].y - size / 2, size, size);
@@ -5681,16 +5790,34 @@
     ctx.restore();
   }
 
-  function startVertexDrag(drawing, index, pointIndex, point, original) {
+  function startVertexDrag(drawing, index, pointIndex, point, original, pointIndices) {
+    var stroke = drawing.strokes[index];
+    if (!stroke || !stroke.points) return;
+
+    var indices = (pointIndices && pointIndices.length ? pointIndices.slice() : [pointIndex]);
+    if (indices.indexOf(pointIndex) < 0) indices.push(pointIndex);
+    indices = indices.filter(function (vertex) {
+      return vertex >= 0 && vertex < stroke.points.length;
+    }).sort(function (a, b) { return a - b; });
+    if (!indices.length) return;
+
+    var origins = indices.map(function (vertex) {
+      return { x: stroke.points[vertex].x, y: stroke.points[vertex].y };
+    });
+
     state.vertexDrag = {
       mode: 'vertex',
       index: index,
       pointIndex: pointIndex,
+      pointIndices: indices,
+      origins: origins,
       start: point,
-      original: original || JSON.parse(JSON.stringify(drawing.strokes[index])),
+      original: original || JSON.parse(JSON.stringify(stroke)),
       changed: false
     };
+    state.selectedVertexIndices = indices.slice();
     state.selectedVertexIndex = pointIndex;
+    updateVertexInfo();
   }
 
   function startHandleDrag(drawing, index, pointIndex, handle, point) {
@@ -5703,7 +5830,9 @@
       original: JSON.parse(JSON.stringify(drawing.strokes[index])),
       changed: false
     };
+    state.selectedVertexIndices = [pointIndex];
     state.selectedVertexIndex = pointIndex;
+    updateVertexInfo();
   }
 
   function vertexPointerDown(event) {
@@ -5741,7 +5870,7 @@
 
       if (vertex >= 0) {
         if (event.altKey) {
-          state.selectedVertexIndex = vertex;
+          setSelectedVertices([vertex], stroke);
           var vertexPoint = stroke.points[vertex];
           if (vertexPoint.in || vertexPoint.out) {
             delete vertexPoint.in;
@@ -5758,7 +5887,36 @@
           event.preventDefault();
           return;
         }
-        startVertexDrag(drawing, state.selectedStrokeIndex, vertex, point);
+
+        if (event.shiftKey) {
+          toggleSelectedVertex(vertex, stroke);
+          if (state.selectedVertexIndices.indexOf(vertex) >= 0) {
+            startVertexDrag(
+              drawing,
+              state.selectedStrokeIndex,
+              vertex,
+              point,
+              null,
+              selectedVertexIndicesFor(stroke)
+            );
+            try { els.preview.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
+          } else {
+            log('Vértices selecionados: ' + state.selectedVertexIndices.length + '.', 'accent');
+            drawPreview();
+          }
+          event.preventDefault();
+          return;
+        }
+
+        var selectedVertices = selectedVertexIndicesFor(stroke);
+        if (selectedVertices.indexOf(vertex) < 0) {
+          selectedVertices = [vertex];
+          setSelectedVertices(selectedVertices, stroke);
+        } else {
+          state.selectedVertexIndex = vertex;
+          state.selectedVertexIndices = selectedVertices.slice();
+        }
+        startVertexDrag(drawing, state.selectedStrokeIndex, vertex, point, null, selectedVertices);
         try { els.preview.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
         event.preventDefault();
         return;
@@ -5781,7 +5939,7 @@
             original: original,
             changed: true
           };
-          state.selectedVertexIndex = segment.index + 1;
+          setSelectedVertices([segment.index + 1], stroke);
           redrawDrawing(drawing);
           drawPreview();
           try { els.preview.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
@@ -5796,6 +5954,7 @@
     state.selectedStrokeIndex = index;
     state.selectedStrokeIndices = index >= 0 ? [index] : [];
     state.selectedVertexIndex = -1;
+    state.selectedVertexIndices = [];
     state.vertexDrag = null;
     if (index >= 0) {
       log('Edit Points: ' + drawing.strokes[index].tool + ' selecionado.', 'accent');
@@ -5827,6 +5986,16 @@
         vertexPoint.in = { x: dx, y: dy };
         if (!event.altKey) vertexPoint.out = { x: -dx, y: -dy };
       }
+    } else if (drag.pointIndices && drag.origins && drag.pointIndices.length) {
+      var offsetX = point.x - drag.start.x;
+      var offsetY = point.y - drag.start.y;
+      for (var i = 0; i < drag.pointIndices.length; i++) {
+        var targetIndex = drag.pointIndices[i];
+        var origin = drag.origins[i];
+        if (!origin || !stroke.points[targetIndex]) continue;
+        stroke.points[targetIndex].x = origin.x + offsetX;
+        stroke.points[targetIndex].y = origin.y + offsetY;
+      }
     } else {
       vertexPoint.x = point.x;
       vertexPoint.y = point.y;
@@ -5847,7 +6016,8 @@
       commitHistory(drawing);
       persistDrawing(drawing);
       renderTimelineViews();
-      log('Vértices atualizados.', 'ok');
+      var count = drag.pointIndices ? drag.pointIndices.length : 1;
+      log('Vértices atualizados (' + count + ').', 'ok');
     }
     state.vertexDrag = null;
     if (event) {
@@ -5866,44 +6036,66 @@
       redrawDrawing(drawing);
       drawPreview();
     }
+    state.selectedVertexIndex = -1;
+    state.selectedVertexIndices = [];
     state.vertexDrag = null;
+    updateVertexInfo();
     return true;
   }
 
   function removeSelectedVertex() {
     var drawing = getSelectedDrawing();
     var index = state.selectedStrokeIndex;
-    var vertex = state.selectedVertexIndex;
-    if (!drawing || index < 0 || index >= drawing.strokes.length || vertex < 0) return false;
+    if (!drawing || index < 0 || index >= drawing.strokes.length) return false;
 
     var stroke = drawing.strokes[index];
-    if (!stroke.points || stroke.points.length <= 2) {
+    if (!stroke.points) return false;
+
+    var indices = selectedVertexIndicesFor(stroke);
+    if (!indices.length && state.selectedVertexIndex >= 0 &&
+        state.selectedVertexIndex < stroke.points.length) {
+      indices = [state.selectedVertexIndex];
+    }
+    if (!indices.length) return false;
+
+    if (stroke.points.length - indices.length < 2) {
       log('O traço precisa de pelo menos 2 vértices.', 'err');
       return false;
     }
 
-    stroke.points.splice(vertex, 1);
+    for (var i = indices.length - 1; i >= 0; i--) {
+      stroke.points.splice(indices[i], 1);
+    }
     state.selectedVertexIndex = -1;
+    state.selectedVertexIndices = [];
     commitHistory(drawing);
     redrawDrawing(drawing);
     persistDrawing(drawing);
     renderTimelineViews();
     drawPreview();
-    log('Vértice removido.', 'ok');
+    updateVertexInfo();
+    log(indices.length + ' vértice(s) removido(s).', 'ok');
     return true;
   }
 
   function nudgeSelectedVertex(dx, dy) {
     var drawing = getSelectedDrawing();
     var index = state.selectedStrokeIndex;
-    var vertex = state.selectedVertexIndex;
-    if (!drawing || index < 0 || index >= drawing.strokes.length || vertex < 0) return false;
+    if (!drawing || index < 0 || index >= drawing.strokes.length) return false;
 
     var stroke = drawing.strokes[index];
-    if (!stroke.points || vertex >= stroke.points.length) return false;
+    if (!stroke.points) return false;
+    var indices = selectedVertexIndicesFor(stroke);
+    if (!indices.length && state.selectedVertexIndex >= 0 &&
+        state.selectedVertexIndex < stroke.points.length) {
+      indices = [state.selectedVertexIndex];
+    }
+    if (!indices.length) return false;
 
-    stroke.points[vertex].x += dx;
-    stroke.points[vertex].y += dy;
+    for (var i = 0; i < indices.length; i++) {
+      stroke.points[indices[i]].x += dx;
+      stroke.points[indices[i]].y += dy;
+    }
     commitHistory(drawing);
     redrawDrawing(drawing);
     persistDrawing(drawing);
@@ -6216,8 +6408,26 @@
         ? state.selectedStrokeIndices[state.selectedStrokeIndices.length - 1]
         : -1;
     }
-    if (state.selectedVertexIndex >= 0 && !drawing.strokes[state.selectedStrokeIndex]) {
+    var restoredStroke = drawing.strokes[state.selectedStrokeIndex];
+    if (!restoredStroke) {
       state.selectedVertexIndex = -1;
+      state.selectedVertexIndices = [];
+    } else {
+      var restoredPoints = restoredStroke.points || [];
+      state.selectedVertexIndices = (state.selectedVertexIndices || []).filter(function (index) {
+        return index < restoredPoints.length;
+      });
+      if (state.selectedVertexIndex >= restoredPoints.length) {
+        state.selectedVertexIndex = state.selectedVertexIndices.length
+          ? state.selectedVertexIndices[state.selectedVertexIndices.length - 1]
+          : -1;
+      }
+      if (state.selectedVertexIndex >= 0 &&
+          state.selectedVertexIndices.indexOf(state.selectedVertexIndex) < 0) {
+        state.selectedVertexIndex = state.selectedVertexIndices.length
+          ? state.selectedVertexIndices[state.selectedVertexIndices.length - 1]
+          : -1;
+      }
     }
     redrawDrawing(drawing);
     persistDrawing(drawing);
@@ -9569,7 +9779,7 @@
         if (index >= 0 && index < drawing.strokes.length) {
           var vertex = nearestVertex(drawing.strokes[index], point);
           if (vertex >= 0) {
-            state.selectedVertexIndex = vertex;
+            setSelectedVertices([vertex], drawing.strokes[index]);
             toggleSelectedHandles();
           }
         }
@@ -10424,6 +10634,13 @@
       updateOnionUi: updateOnionUi,
       drawPreview: drawPreview,
       setDrawingMark: setDrawingMark,
+      setSelectedVertices: setSelectedVertices,
+      toggleSelectedVertex: toggleSelectedVertex,
+      selectedVertexIndicesFor: selectedVertexIndicesFor,
+      nudgeSelectedVertex: nudgeSelectedVertex,
+      setSelectedVertexWidth: setSelectedVertexWidth,
+      removeSelectedVertex: removeSelectedVertex,
+      updateVertexInfo: updateVertexInfo,
       smoothStrokePoints: smoothStrokePoints,
       floodFill: floodFill,
       drawRasterPatch: drawRasterPatch,

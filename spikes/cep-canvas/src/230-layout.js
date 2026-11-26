@@ -1075,7 +1075,7 @@
         if (index >= 0 && index < drawing.strokes.length) {
           var vertex = nearestVertex(drawing.strokes[index], point);
           if (vertex >= 0) {
-            state.selectedVertexIndex = vertex;
+            setSelectedVertices([vertex], drawing.strokes[index]);
             toggleSelectedHandles();
           }
         }

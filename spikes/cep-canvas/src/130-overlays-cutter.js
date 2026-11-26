@@ -517,6 +517,7 @@
     state.selectedStrokeIndices = unique;
     state.selectedStrokeIndex = unique.length ? unique[unique.length - 1] : -1;
     state.selectedVertexIndex = -1;
+    state.selectedVertexIndices = [];
   }
 
   function selectionBounds(drawing, indices) {
@@ -730,6 +731,7 @@
       state.selectedStrokeIndex = -1;
       state.selectedStrokeIndices = [];
       state.selectedVertexIndex = -1;
+      state.selectedVertexIndices = [];
       commitHistory(drawing);
       redrawDrawing(drawing);
       persistDrawing(drawing);

@@ -20,6 +20,7 @@ try {
         @{ Flag = "--test-modifiers"; File = "test-modifiers-result.json" },
         @{ Flag = "--test-xsheet"; File = "test-xsheet-result.json" },
         @{ Flag = "--test-paint"; File = "test-paint-result.json" },
+        @{ Flag = "--test-vertex"; File = "test-vertex-result.json" },
         @{ Flag = "--test-preview"; File = "test-preview-result.json" }
     )
     $sequential = @(

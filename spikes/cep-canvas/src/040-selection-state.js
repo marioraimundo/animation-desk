@@ -7,6 +7,7 @@
     state.selectionLasso = null;
     state.selectionDrag = null;
     state.selectedVertexIndex = -1;
+    state.selectedVertexIndices = [];
     state.vertexDrag = null;
   }
 

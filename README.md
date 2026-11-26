@@ -12,7 +12,7 @@ Animação 2D **frame a frame** dentro do After Effects, no modelo **Mocha-like*
 - Brush pixel com pressão e suporte a pontas **ABR** do Photoshop; Pencil vetorial; Eraser; Line, Rectangle, Ellipse, Polyline e Text.
 - Modificadores estilo Harmony: `Shift` linha reta, `Shift+Alt` H/V, `Space` trava ângulo, `Ctrl` fecha a forma, `Alt` conecta à arte.
 - Pen Stabilizer (Average / Pulled String), brush ring com o tamanho real e paleta de cores editável.
-- Seleção por clique, Shift, marquee ou lasso; move, escala, rotaciona e edita vértices/Bézier/width.
+- Seleção por clique, Shift, marquee ou lasso; move, escala, rotaciona e edita vértices/Bézier/width, com seleção múltipla de vértices no Edit Points.
 - Smooth Stroke, Simplify (RDP), Cutter e conversão de shapes para path editável.
 
 **Paint**
@@ -166,10 +166,12 @@ npm run app -- --test-layout
 npm run app -- --test-comp
 npm run app -- --test-preview
 npm run app -- --test-paint
+npm run app -- --test-vertex
 npm run app -- "<pasta-temporaria>" --test-persist
 ```
 
 `--test-paint` cobre Paint/Unpaint/Ink, Hide lines, Close Gap/Invisible Stroke, paleta, Light Table, Import Image, brush ring e rename.
+`--test-vertex` cobre seleção múltipla de vértices (Shift), movimento em grupo, largura e remoção.
 `--test-preview` valida o layer de preview da comp; `--test-comp` a sincronização de settings.
 
 Os testes usam um `userData` isolado por flag e não disputam a instância única do app, então os testes somente-leitura (`--test-layout`, `--test-modifiers`, `--test-xsheet`, `--test-paint`, `--test-preview`) podem rodar em paralelo. Os que escrevem no projeto (`--test`, `--test-comp`) devem rodar sozinhos.

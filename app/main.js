@@ -1769,6 +1769,132 @@ function createWindow() {
     });
   }
 
+  if (process.argv.includes("--test-vertex")) {
+    mainWindow.webContents.on("did-finish-load", async () => {
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      const resultPath = path.join(os.homedir(), "Documents", "AnimationDesk", "test-vertex-result.json");
+      try {
+        let ready = false;
+        const start = Date.now();
+        while (Date.now() - start < 20000) {
+          ready = await mainWindow.webContents.executeJavaScript("window.__AD_APP_READY__ === true");
+          if (ready) break;
+          await sleep(250);
+        }
+        if (!ready) throw new Error("app not ready");
+
+        const raw = await mainWindow.webContents.executeJavaScript(`JSON.stringify((function () {
+          try {
+            var D = window.__AD_DEBUG__;
+            var summary = {};
+            var layer = null;
+
+            for (var i = 0; i < D.state.layers.length; i++) {
+              var candidate = D.state.layers[i];
+              if (!candidate.reference && candidate.drawings.length) {
+                layer = candidate;
+                break;
+              }
+            }
+            if (!layer) return { ok: false, error: "sem layer de desenho" };
+
+            var drawing = layer.drawings[0];
+            D.state.selectedLayerId = layer.id;
+            D.state.selectedDrawingIndex = 0;
+            D.state.currentFrame = 0;
+            if (!drawing.strokes) drawing.strokes = [];
+
+            var stroke = {
+              id: 'test-vertex-stroke',
+              tool: 'brush',
+              engine: 'vector',
+              color: '#111111',
+              size: 4,
+              opacity: 1,
+              brushId: 'round',
+              spacing: 25,
+              tipAngle: 0,
+              roundness: 100,
+              points: []
+            };
+            for (var p = 0; p < 6; p++) {
+              stroke.points.push({ x: 100 + p * 30, y: 100 + (p % 2) * 20, pressure: 0.5 });
+            }
+            drawing.strokes.push(stroke);
+            var strokeIndex = drawing.strokes.length - 1;
+            D.state.selectedStrokeIndex = strokeIndex;
+            D.state.selectedStrokeIndices = [strokeIndex];
+
+            D.setSelectedVertices([0, 2, 4], stroke);
+            summary.selected = D.state.selectedVertexIndices.slice();
+            summary.active = D.state.selectedVertexIndex;
+
+            D.toggleSelectedVertex(2, stroke);
+            summary.afterToggleOff = D.state.selectedVertexIndices.slice();
+            D.toggleSelectedVertex(1, stroke);
+            summary.afterToggleOn = D.state.selectedVertexIndices.slice();
+
+            var before = stroke.points.map(function (point) {
+              return { x: point.x, y: point.y };
+            });
+            D.nudgeSelectedVertex(5, 7);
+            summary.moved = [0, 1, 4].every(function (index) {
+              return stroke.points[index].x === before[index].x + 5 &&
+                stroke.points[index].y === before[index].y + 7;
+            });
+            summary.untouched = stroke.points[2].x === before[2].x &&
+              stroke.points[2].y === before[2].y;
+
+            D.setSelectedVertices([0, 3], stroke);
+            D.setSelectedVertexWidth(13, false);
+            summary.widths = [stroke.points[0].width, stroke.points[3].width];
+
+            D.setSelectedVertices([1, 2], stroke);
+            var countBefore = stroke.points.length;
+            D.removeSelectedVertex();
+            summary.removedCount = countBefore - stroke.points.length;
+            summary.removedSelection = D.state.selectedVertexIndices.length;
+
+            drawing.strokes.pop();
+            D.state.selectedStrokeIndex = -1;
+            D.state.selectedStrokeIndices = [];
+            D.state.selectedVertexIndex = -1;
+            D.state.selectedVertexIndices = [];
+            D.drawPreview();
+
+            summary.ok = summary.selected.join(',') === '0,2,4' &&
+              summary.active === 4 &&
+              summary.afterToggleOff.join(',') === '0,4' &&
+              summary.afterToggleOn.join(',') === '0,1,4' &&
+              summary.moved === true &&
+              summary.untouched === true &&
+              summary.widths[0] === 13 &&
+              summary.widths[1] === 13 &&
+              summary.removedCount === 2 &&
+              summary.removedSelection === 0;
+
+            return summary;
+          } catch (err) {
+            return { ok: false, error: String(err && err.stack ? err.stack : err) };
+          }
+        })())`);
+
+        const summary = JSON.parse(raw);
+        fs.writeFileSync(resultPath, JSON.stringify(summary, null, 2), "utf8");
+        console.log("TEST_VERTEX:" + JSON.stringify(summary));
+        app.quit();
+      } catch (err) {
+        const failure = { ok: false, error: String(err && err.stack ? err.stack : err) };
+        try { fs.writeFileSync(resultPath, JSON.stringify(failure, null, 2), "utf8"); } catch (_) { /* ignore */ }
+        console.error("TEST_VERTEX_ERROR:", err);
+        app.exit(1);
+      }
+    });
+  }
+
   if (process.argv.includes("--test-preview")) {
     mainWindow.webContents.on("did-finish-load", async () => {
       function sleep(ms) {

@@ -113,6 +113,7 @@
     selectionLasso: null,
     selectionDrag: null,
     selectedVertexIndex: -1,
+    selectedVertexIndices: [],
     vertexDrag: null
   };
 
