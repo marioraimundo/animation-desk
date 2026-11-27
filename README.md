@@ -174,7 +174,7 @@ npm run app -- "<pasta-temporaria>" --test-persist
 `--test-vertex` cobre seleção múltipla de vértices (Shift), movimento em grupo, largura e remoção.
 `--test-preview` valida o layer de preview da comp; `--test-comp` a sincronização de settings.
 
-Os testes usam um `userData` isolado por flag e não disputam a instância única do app, então os testes somente-leitura (`--test-layout`, `--test-modifiers`, `--test-xsheet`, `--test-paint`, `--test-preview`) podem rodar em paralelo. Os que escrevem no projeto (`--test`, `--test-comp`) devem rodar sozinhos.
+Os testes usam um `userData` isolado por flag e cada teste que escreve recebe uma **cópia isolada do projeto**. Por isso a suíte inteira roda em paralelo, sem os testes que salvam sobrescreverem o projeto real.
 
 ## Estrutura
 
