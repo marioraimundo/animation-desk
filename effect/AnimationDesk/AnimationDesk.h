@@ -36,7 +36,7 @@
 #define AD_BUILD_VERSION 1
 
 #define AD_UI_WIDTH 420
-#define AD_UI_HEIGHT 158
+#define AD_UI_HEIGHT 190
 
 #define AD_SEQ_MAGIC 0x41445331
 
@@ -48,6 +48,7 @@ struct AD_SequenceData {
 std::string AD_GetProjectDir(PF_InData* in_data);
 std::wstring AD_GetProjectDirW(PF_InData* in_data);
 bool AD_SetProjectDir(PF_InData* in_data, const std::wstring& path);
+bool AD_NewProject(PF_InData* in_data);
 
 #define AD_EFFECT_NAME "Animation Desk"
 #define AD_MATCH_NAME "ADBE AnimationDesk"

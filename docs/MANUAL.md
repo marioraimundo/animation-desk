@@ -18,7 +18,11 @@ Painéis podem ser escondidos com **Hide Panels / Panels**, flutuados com **⧉*
 
 ## 2. Projeto, save e sincronização
 
-- O projeto vive em uma pasta escolhida no **Project Folder...** do efeito no AE.
+- O projeto vive em uma pasta própria em `Documents\AnimationDesk\projects\project_<timestamp>`.
+- **Cada nova instância do efeito** ganha uma pasta nova automaticamente; efeitos já existentes mantêm a pasta salva no `sequence_data`.
+- **New Project** no Effect Controls cria outra pasta, grava `comp.json` e pede ao painel CEP para capturar o preview da comp.
+- **Reload Project** atualiza `comp.json`, pede a recaptura do preview e força o AE a reler o projeto; não apaga a animação existente.
+- Se a pasta tiver `comp.json` mas ainda não tiver `project.tsv`, o app cria um **projeto vazio** com as settings da comp e carrega o preview quando existir; o `project.tsv` é gravado no primeiro Save.
 - **File > Save Project** (`Ctrl+S`) grava:
   - `project.tsv` — manifest lido pelo efeito;
   - `strokes.json` — traços, brushes ABR usados, marks e bases;

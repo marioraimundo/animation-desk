@@ -12,6 +12,7 @@
 #include <memory>
 #include <mutex>
 #include <atomic>
+#include <filesystem>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
@@ -89,6 +90,48 @@ static std::string GetDefaultProjectDir()
     }
     return std::string(profile) + "\\Documents\\AnimationDesk\\project";
 }
+
+static std::string GetProjectsRootDir()
+{
+    char profile[MAX_PATH] = { 0 };
+    DWORD length = GetEnvironmentVariableA("USERPROFILE", profile, MAX_PATH);
+    if (!length) return "";
+    return std::string(profile) + "\\Documents\\AnimationDesk\\projects";
+}
+
+// Cada nova instância do efeito ganha uma pasta própria, para não reabrir o
+// projeto/animação de outro sólido. Efeitos já existentes mantêm a pasta salva
+// no sequence_data.
+static std::string CreateUniqueProjectDir()
+{
+    std::string root = GetProjectsRootDir();
+    if (root.empty()) return "";
+
+    try {
+        std::filesystem::create_directories(root);
+
+        SYSTEMTIME st;
+        GetLocalTime(&st);
+        char stamp[64];
+        sprintf_s(stamp, sizeof(stamp), "%04d%02d%02d-%02d%02d%02d-%03d",
+            st.wYear, st.wMonth, st.wDay,
+            st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
+
+        std::string base = root + "\\project_" + stamp;
+        std::string candidate = base;
+        int suffix = 1;
+        while (std::filesystem::exists(candidate)) {
+            candidate = base + "_" + std::to_string(suffix++);
+        }
+        std::filesystem::create_directories(candidate);
+        return candidate;
+    } catch (...) {
+        return "";
+    }
+}
+
+static void WriteCompSettings(PF_InData* in_data, const std::string& projectDir);
+static void RequestCompPreview(const std::string& projectDir);
 
 std::string AD_GetProjectDir(PF_InData* in_data)
 {
@@ -491,8 +534,10 @@ static PF_Err SequenceSetup(PF_InData* in_data, PF_OutData* out_data)
     AD_SequenceData* seq = reinterpret_cast<AD_SequenceData*>(DH(out_data->sequence_data));
     memset(seq, 0, sizeof(AD_SequenceData));
     seq->magic = AD_SEQ_MAGIC;
-    std::string defaultDir = GetDefaultProjectDir();
+    std::string defaultDir = CreateUniqueProjectDir();
+    if (defaultDir.empty()) defaultDir = GetDefaultProjectDir();
     strncpy_s(seq->projectDir, sizeof(seq->projectDir), defaultDir.c_str(), _TRUNCATE);
+    WriteCompSettings(in_data, defaultDir);
     return PF_Err_NONE;
 }
 
@@ -761,9 +806,10 @@ static void WriteCompSettings(PF_InData* in_data, const std::string& projectDir)
 
     static std::mutex infoMutex;
     static AD_CompInfo lastInfo;
+    static std::string lastDir;
     {
         std::lock_guard<std::mutex> lock(infoMutex);
-        if (lastInfo.valid &&
+        if (lastInfo.valid && lastDir == projectDir &&
             lastInfo.width == info.width &&
             lastInfo.height == info.height &&
             std::abs(lastInfo.fps - info.fps) < 0.0001 &&
@@ -771,6 +817,13 @@ static void WriteCompSettings(PF_InData* in_data, const std::string& projectDir)
             return;
         }
         lastInfo = info;
+        lastDir = projectDir;
+    }
+
+    try {
+        std::filesystem::create_directories(projectDir);
+    } catch (...) {
+        return;
     }
 
     std::string path = projectDir + "\\comp.json";
@@ -783,6 +836,52 @@ static void WriteCompSettings(PF_InData* in_data, const std::string& projectDir)
     out << "  \"fps\": " << info.fps << ",\n";
     out << "  \"durationFrames\": " << info.durationFrames << "\n";
     out << "}\n";
+}
+
+static std::string JsonEscape(const std::string& value)
+{
+    std::string out;
+    out.reserve(value.size() + 8);
+    for (size_t i = 0; i < value.size(); i++) {
+        char c = value[i];
+        if (c == '\\' || c == '"') out.push_back('\\');
+        out.push_back(c);
+    }
+    return out;
+}
+
+static void RequestCompPreview(const std::string& projectDir)
+{
+    if (projectDir.empty()) return;
+
+    char local[MAX_PATH] = { 0 };
+    DWORD length = GetEnvironmentVariableA("LOCALAPPDATA", local, MAX_PATH);
+    if (!length) return;
+
+    std::string dir = std::string(local) + "\\AnimationDesk";
+    try {
+        std::filesystem::create_directories(dir);
+    } catch (...) {
+        return;
+    }
+
+    std::ofstream out((dir + "\\preview-request.json").c_str(), std::ios::trunc);
+    if (!out.is_open()) return;
+    out << "{\n";
+    out << "  \"token\": " << GetTickCount64() << ",\n";
+    out << "  \"projectDir\": \"" << JsonEscape(projectDir) << "\"\n";
+    out << "}\n";
+}
+
+bool AD_NewProject(PF_InData* in_data)
+{
+    std::string dir = CreateUniqueProjectDir();
+    if (dir.empty()) return false;
+    std::wstring wide(dir.begin(), dir.end());
+    if (!AD_SetProjectDir(in_data, wide)) return false;
+    WriteCompSettings(in_data, dir);
+    RequestCompPreview(dir);
+    return true;
 }
 
 static PF_Err Render(PF_InData* in_data, PF_OutData* out_data, PF_ParamDef* params[], PF_LayerDef* output)
@@ -842,6 +941,10 @@ static PF_Err UserChangedParam(
     const PF_UserChangedParamExtra* extra)
 {
     if (extra && extra->param_index == AD_RELOAD) {
+        // Atualiza comp.json e pede ao painel CEP para recapturar o preview da comp.
+        std::string projectDir = AD_GetProjectDir(in_data);
+        WriteCompSettings(in_data, projectDir);
+        RequestCompPreview(projectDir);
         // The app rewrites project.tsv and the PNGs; force AE to drop cached frames.
         out_data->out_flags |= PF_OutFlag_FORCE_RERENDER;
     }

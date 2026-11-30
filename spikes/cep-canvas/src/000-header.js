@@ -396,6 +396,10 @@
     if (!candidate) {
       candidate = path.join(getProjectDir(), 'project.tsv');
     }
+    if (!fs.existsSync(candidate)) {
+      // Projeto novo: ainda não há PNG/manifest para sobrescrever.
+      return true;
+    }
 
     var fd = null;
     try {

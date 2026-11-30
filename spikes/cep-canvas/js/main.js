@@ -397,6 +397,10 @@
     if (!candidate) {
       candidate = path.join(getProjectDir(), 'project.tsv');
     }
+    if (!fs.existsSync(candidate)) {
+      // Projeto novo: ainda não há PNG/manifest para sobrescrever.
+      return true;
+    }
 
     var fd = null;
     try {
@@ -771,6 +775,28 @@
     }).catch(function (err) {
       log('Falha ao carregar imagens: ' + err.message, 'err');
     });
+  }
+
+  function createBlankProjectFromComp(settings) {
+    if (!settings) return false;
+
+    applyCompSettings(settings, { silent: true });
+    var total = Math.max(1, Math.round(Number(settings.durationFrames) || state.fps || 24));
+    var drawing = makeBlankDrawing('0001', total);
+    var layer = makeLayer('Animation', LAYER_COLORS[0], [drawing]);
+
+    state.layers = [layer];
+    state.selectedLayerId = layer.id;
+    state.selectedDrawingIndex = 0;
+    state.currentFrame = 0;
+    state.sceneName = 'Untitled';
+    state.sourceFolder = getProjectDir();
+
+    renderAll();
+    window.__AD_APP_READY__ = true;
+    log('Novo projeto vazio a partir da comp: ' + state.width + '×' + state.height +
+      ' @ ' + state.fps + ' fps, ' + total + ' frames.', 'accent');
+    return true;
   }
 
   function loadFolder() {
@@ -10700,8 +10726,26 @@
       loadProject().then(function () {
         checkProjectWritable();
       }).catch(function (err) {
-        log('Projeto não carregado (' + err.message + '). Carregando exemplo.', 'accent');
-        applyExample();
+        var dir = getProjectDir();
+        var fs = null;
+        var path = null;
+        try {
+          fs = getNode('fs');
+          path = getNode('path');
+        } catch (nodeErr) { /* ignore */ }
+
+        var hasManifest = !!(dir && fs && path &&
+          fs.existsSync(path.join(dir, 'project.tsv')));
+        var settings = dir ? readCompSettings(dir) : null;
+
+        if (!hasManifest && settings && createBlankProjectFromComp(settings)) {
+          loadCompPreviewLayer(dir, { silent: true });
+          checkProjectWritable();
+          log('Projeto não existia; criado um projeto vazio com as settings e o preview da comp.', 'accent');
+        } else {
+          log('Projeto não carregado (' + err.message + '). Carregando exemplo.', 'accent');
+          applyExample();
+        }
       });
     } else {
       applyExample();

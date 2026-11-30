@@ -121,6 +121,28 @@
     });
   }
 
+  function createBlankProjectFromComp(settings) {
+    if (!settings) return false;
+
+    applyCompSettings(settings, { silent: true });
+    var total = Math.max(1, Math.round(Number(settings.durationFrames) || state.fps || 24));
+    var drawing = makeBlankDrawing('0001', total);
+    var layer = makeLayer('Animation', LAYER_COLORS[0], [drawing]);
+
+    state.layers = [layer];
+    state.selectedLayerId = layer.id;
+    state.selectedDrawingIndex = 0;
+    state.currentFrame = 0;
+    state.sceneName = 'Untitled';
+    state.sourceFolder = getProjectDir();
+
+    renderAll();
+    window.__AD_APP_READY__ = true;
+    log('Novo projeto vazio a partir da comp: ' + state.width + '×' + state.height +
+      ' @ ' + state.fps + ' fps, ' + total + ' frames.', 'accent');
+    return true;
+  }
+
   function loadFolder() {
     if (!isCEP()) {
       log('Load Folder só funciona dentro do After Effects. No navegador, use Load Example.', 'err');

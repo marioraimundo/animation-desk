@@ -1895,6 +1895,67 @@ function createWindow() {
     });
   }
 
+  if (process.argv.includes("--test-new-project")) {
+    mainWindow.webContents.on("did-finish-load", async () => {
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      const resultPath = path.join(os.homedir(), "Documents", "AnimationDesk", "test-new-project-result.json");
+      try {
+        let ready = false;
+        const start = Date.now();
+        while (Date.now() - start < 20000) {
+          ready = await mainWindow.webContents.executeJavaScript("window.__AD_APP_READY__ === true");
+          if (ready) break;
+          await sleep(250);
+        }
+        if (!ready) throw new Error("app not ready");
+
+        const raw = await mainWindow.webContents.executeJavaScript(`JSON.stringify((function () {
+          try {
+            var D = window.__AD_DEBUG__;
+            var state = D.state;
+            var drawing = state.layers[0] && state.layers[0].drawings[0];
+            var fs = require("fs");
+            var path = require("path");
+            var summary = {
+              layerCount: state.layers.length,
+              drawingDuration: drawing ? drawing.duration : -1,
+              width: state.width,
+              height: state.height,
+              fps: state.fps,
+              sourceFolder: state.sourceFolder,
+              manifestCreated: fs.existsSync(path.join(state.sourceFolder || "", "project.tsv"))
+            };
+            summary.ok = summary.layerCount === 1 &&
+              summary.drawingDuration === 90 &&
+              summary.width === 1920 &&
+              summary.height === 1080 &&
+              summary.fps === 30 &&
+              summary.manifestCreated === false;
+            return summary;
+          } catch (err) {
+            return { ok: false, error: String(err && err.stack ? err.stack : err) };
+          }
+        })())`);
+
+        const summary = JSON.parse(raw);
+        summary.sourceFolderOk = !!summary.sourceFolder &&
+          path.resolve(summary.sourceFolder) === path.resolve(projectDir);
+        summary.ok = summary.ok === true && summary.sourceFolderOk === true;
+        fs.writeFileSync(resultPath, JSON.stringify(summary, null, 2), "utf8");
+        console.log("TEST_NEW_PROJECT:" + JSON.stringify(summary));
+        app.quit();
+      } catch (err) {
+        const failure = { ok: false, error: String(err && err.stack ? err.stack : err) };
+        try { fs.writeFileSync(resultPath, JSON.stringify(failure, null, 2), "utf8"); } catch (_) { /* ignore */ }
+        console.error("TEST_NEW_PROJECT_ERROR:", err);
+        app.exit(1);
+      }
+    });
+  }
+
   if (process.argv.includes("--test-preview")) {
     mainWindow.webContents.on("did-finish-load", async () => {
       function sleep(ms) {

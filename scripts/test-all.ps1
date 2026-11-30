@@ -7,6 +7,7 @@ $resultsDir = Join-Path $env:USERPROFILE "Documents\AnimationDesk"
 $projectSource = Join-Path $resultsDir "project"
 $mainProject = Join-Path $env:TEMP "animationdesk-test-project-main"
 $compProject = Join-Path $env:TEMP "animationdesk-test-project-comp"
+$newProjectDir = Join-Path $env:TEMP "animationdesk-new-project-test"
 $persistDir = Join-Path $env:TEMP "animationdesk-persist-test"
 
 Push-Location $root
@@ -33,6 +34,13 @@ try {
     Reset-Copy $compProject
     if (Test-Path $persistDir) { Remove-Item $persistDir -Recurse -Force }
     New-Item -ItemType Directory -Force $persistDir | Out-Null
+    if (Test-Path $newProjectDir) { Remove-Item $newProjectDir -Recurse -Force }
+    New-Item -ItemType Directory -Force $newProjectDir | Out-Null
+    [System.IO.File]::WriteAllText(
+        (Join-Path $newProjectDir "comp.json"),
+        "{`r`n  `"width`": 1920,`r`n  `"height`": 1080,`r`n  `"fps`": 30,`r`n  `"durationFrames`": 90`r`n}`r`n",
+        (New-Object System.Text.UTF8Encoding($false))
+    )
 
     $tests = @(
         @{ Flag = "--test-layout"; File = "test-layout-result.json"; Project = $null },
@@ -40,6 +48,7 @@ try {
         @{ Flag = "--test-xsheet"; File = "test-xsheet-result.json"; Project = $null },
         @{ Flag = "--test-paint"; File = "test-paint-result.json"; Project = $null },
         @{ Flag = "--test-vertex"; File = "test-vertex-result.json"; Project = $null },
+        @{ Flag = "--test-new-project"; File = "test-new-project-result.json"; Project = $newProjectDir },
         @{ Flag = "--test-preview"; File = "test-preview-result.json"; Project = $null },
         @{ Flag = "--test"; File = "test-result.json"; Project = $mainProject },
         @{ Flag = "--test-comp"; File = "test-comp-result.json"; Project = $compProject },

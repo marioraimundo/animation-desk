@@ -245,6 +245,10 @@ static PF_Err DrawEvent(
         DrawFilledRect(drawbotSuites, surface_ref, supplier_ref, left + 14.0f, top + 72.0f, 220.0f, 28.0f, 0.20f, 0.22f, 0.27f, 1.0f);
         DrawText(drawbotSuites, surface_ref, supplier_ref, L"Project Folder...", left + 26.0f, top + 91.0f, 0.85f, 0.87f, 0.91f, 1.0f);
 
+        // New project button (fresh folder + comp preview request)
+        DrawFilledRect(drawbotSuites, surface_ref, supplier_ref, left + 14.0f, top + 106.0f, 220.0f, 28.0f, 0.20f, 0.22f, 0.27f, 1.0f);
+        DrawText(drawbotSuites, surface_ref, supplier_ref, L"New Project", left + 26.0f, top + 125.0f, 0.85f, 0.87f, 0.91f, 1.0f);
+
         // Project path: folder name first, full location below
         std::wstring projectDir = AD_GetProjectDirW(in_data);
         std::wstring leaf = projectDir;
@@ -259,14 +263,14 @@ static PF_Err DrawEvent(
         if (status.size() > 60) {
             status = L"Project: " + leaf.substr(0, 52) + L"...";
         }
-        DrawText(drawbotSuites, surface_ref, supplier_ref, status.c_str(), left + 14.0f, top + 116.0f, 0.85f, 0.87f, 0.91f, 1.0f);
+        DrawText(drawbotSuites, surface_ref, supplier_ref, status.c_str(), left + 14.0f, top + 150.0f, 0.85f, 0.87f, 0.91f, 1.0f);
 
         if (!parent.empty()) {
             std::wstring parentLine = L"in " + parent;
             if (parentLine.size() > 68) {
                 parentLine = parentLine.substr(0, 65) + L"...";
             }
-            DrawText(drawbotSuites, surface_ref, supplier_ref, parentLine.c_str(), left + 14.0f, top + 134.0f, 0.50f, 0.53f, 0.60f, 1.0f, 0.86f);
+            DrawText(drawbotSuites, surface_ref, supplier_ref, parentLine.c_str(), left + 14.0f, top + 168.0f, 0.50f, 0.53f, 0.60f, 1.0f, 0.86f);
         }
     }
 
@@ -318,6 +322,17 @@ static PF_Err DoClick(
                     PF_STRCPY(out_data->return_msg, "Could not store the project folder.");
                     out_data->out_flags |= PF_OutFlag_DISPLAY_ERROR_MESSAGE;
                 }
+            }
+        }
+
+        // New project: left + 14, top + 106, 220 x 28
+        if (mouse_down.h >= 14 && mouse_down.h <= 234 &&
+            mouse_down.v >= 106 && mouse_down.v <= 134) {
+            if (AD_NewProject(in_data)) {
+                out_data->out_flags |= PF_OutFlag_FORCE_RERENDER | PF_OutFlag_REFRESH_UI;
+            } else {
+                PF_STRCPY(out_data->return_msg, "Could not create a new project folder.");
+                out_data->out_flags |= PF_OutFlag_DISPLAY_ERROR_MESSAGE;
             }
         }
     }

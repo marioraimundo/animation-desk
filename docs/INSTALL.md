@@ -182,11 +182,13 @@ Reinicie o AE depois.
 3. Aplique **Effect > Animation Desk > Animation Desk**.
 4. No Effect Controls:
    - **Enable Animation Desk**: ligado.
-   - **Project Folder...**: escolha uma pasta para o projeto (por exemplo `Documents\AnimationDesk\project`). Pode colar o caminho na barra de endereço do diálogo.
+   - O efeito **cria uma pasta nova** em `Documents\AnimationDesk\projects\project_<timestamp>` para esta instância. Para usar outra pasta, clique em **Project Folder...** (pode colar o caminho).
+   - **New Project** cria uma pasta nova a qualquer momento e pede o preview da comp.
    - Deixe **Auto-refresh** ligado.
 5. Clique em **Launch Animation Desk**.
    - O app abre maximizado.
-   - Se a pasta estiver vazia, ele carrega o exemplo; no primeiro **Save** ele cria `project.tsv`, `strokes.json`, `frames/` e `base/`.
+   - Se a pasta tiver `comp.json` mas ainda não tiver `project.tsv`, ele cria um projeto vazio com a resolução/FPS/duração da comp e carrega o preview quando existir.
+   - Se não houver `comp.json`/`project.tsv`, ele carrega o exemplo.
 6. Desenhe na timeline/Xsheet e use **Ctrl+S**.
    - O app grava, fecha e traz o AE para frente.
    - Com o painel CEP aberto, o efeito atualiza sozinho.
@@ -198,6 +200,7 @@ Reinicie o AE depois.
 
 - O botão **Save** do app grava um token em `%LOCALAPPDATA%\AnimationDesk\refresh.json`.
 - Com o painel **Animation Desk** aberto no AE, ele detecta o token, incrementa o parâmetro interno **Refresh Token (internal)** do efeito e força o recache.
+- **Reload Project** no Effect Controls grava `comp.json`, solicita ao painel a recaptura do preview da comp e força o rerender.
 - Se o painel estiver fechado, o AE não recebe o token; use **Reload Project**.
 - O preview da comp é capturado pelo painel (o layer do efeito é desativado durante a captura) e aparece como layer **AE Comp Preview** no app. O layer é apenas referência: não é salvo no `project.tsv` e não é renderizado pelo efeito.
 - A captura usa a comp ativa no AE (ou a primeira comp com o efeito) e amostra comps longas em passos para não gerar centenas de PNGs.
@@ -245,7 +248,8 @@ Projetos existentes continuam compatíveis; o app lê `project.tsv`, `strokes.js
 ### “Nenhuma sequência carregada” no app/painel
 
 - A pasta do projeto ainda não tem `project.tsv`.
-- No app, desenhe/salve para criar o projeto; ou abra um projeto existente com **File > Load Folder...**.
+- Se houver `comp.json` (o efeito já renderizou ou você clicou **Reload Project**), o app cria um projeto vazio com as settings da comp; salve para gerar o `project.tsv`.
+- Sem `comp.json`, desenhe/salve para criar o projeto; ou abra um projeto existente com **File > Load Folder...**.
 - No painel, confira se o **Project Folder** no Effect Controls aponta para a pasta certa.
 
 ### O AE não atualiza depois do Save
@@ -289,7 +293,8 @@ Projetos existentes continuam compatíveis; o app lê `project.tsv`, `strokes.js
 | Dado | Caminho |
 |---|---|
 | Executável e arquivos do app | `%USERPROFILE%\Documents\AnimationDesk\` |
-| Projeto padrão | `%USERPROFILE%\Documents\AnimationDesk\project\` |
+| Projetos por efeito | `%USERPROFILE%\Documents\AnimationDesk\projects\project_<timestamp>\` |
+| Projeto legado (efeitos antigos) | `%USERPROFILE%\Documents\AnimationDesk\project\` |
 | Manifest e frames | `project\project.tsv`, `project\frames\` |
 | Strokes, brushes e marks | `project\strokes.json` |
 | Arte base | `project\base\` |

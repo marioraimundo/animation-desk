@@ -79,8 +79,26 @@
       loadProject().then(function () {
         checkProjectWritable();
       }).catch(function (err) {
-        log('Projeto não carregado (' + err.message + '). Carregando exemplo.', 'accent');
-        applyExample();
+        var dir = getProjectDir();
+        var fs = null;
+        var path = null;
+        try {
+          fs = getNode('fs');
+          path = getNode('path');
+        } catch (nodeErr) { /* ignore */ }
+
+        var hasManifest = !!(dir && fs && path &&
+          fs.existsSync(path.join(dir, 'project.tsv')));
+        var settings = dir ? readCompSettings(dir) : null;
+
+        if (!hasManifest && settings && createBlankProjectFromComp(settings)) {
+          loadCompPreviewLayer(dir, { silent: true });
+          checkProjectWritable();
+          log('Projeto não existia; criado um projeto vazio com as settings e o preview da comp.', 'accent');
+        } else {
+          log('Projeto não carregado (' + err.message + '). Carregando exemplo.', 'accent');
+          applyExample();
+        }
       });
     } else {
       applyExample();

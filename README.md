@@ -58,7 +58,7 @@ flowchart LR
   APP -.->|"refresh.json"| CEP
 ```
 
-O **Project Folder** é escolhido no Effect Controls e é a fonte de verdade do projeto. O efeito e o app leem/escrevem a mesma pasta.
+O **Project Folder** é escolhido no Effect Controls e é a fonte de verdade do projeto. Cada **nova instância do efeito** ganha automaticamente uma pasta própria em `Documents\AnimationDesk\projects\project_<timestamp>` (efeitos já existentes mantêm a pasta salva). O botão **New Project** cria outra pasta e pede o preview da comp; **Reload Project** atualiza `comp.json` e solicita a recaptura do preview.
 
 ## Requisitos
 
@@ -87,7 +87,7 @@ Se estiver compilando do zero, veja também a seção **Desenvolvimento** abaixo
 
 1. Crie um projeto e uma comp no AE com a resolução/FPS/duração desejados.
 2. Crie um **solid** (Layer > New > Solid) e aplique **Effect > Animation Desk > Animation Desk**.
-3. No Effect Controls, clique em **Project Folder...** e escolha uma pasta vazia (ou `Documents\AnimationDesk\project`).
+3. No Effect Controls, o efeito já cria uma pasta nova em `Documents\AnimationDesk\projects\...`. Se quiser escolher outra, use **Project Folder...**; **New Project** cria uma pasta nova a qualquer momento.
 4. Clique em **Launch Animation Desk**. O app abre maximizado; desenhe e use a timeline/Xsheet.
 5. `Ctrl+S` no app grava, fecha e traz o AE para frente. Com o painel CEP aberto, o efeito atualiza sozinho; sem o painel, use **Reload Project**.
 6. O output do efeito é transparente: para ter fundo, coloque outra layer abaixo do solid.

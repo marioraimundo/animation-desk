@@ -60,6 +60,12 @@ Atualizado em 30/11/2026, após a modularização da UI, testes em paralelo e se
 - **Sincronização com a comp**: o efeito grava `comp.json` (width/height/fps/duração)
   e o app aplica ao canvas, FPS e manifest; o campo FPS fica bloqueado. Testado com
   comp 1920×1080@30 → app mudou ao vivo e voltou ao renderizar a comp 1280×720@24.
+- **Projeto por instância**: cada novo efeito ganha uma pasta própria em
+  `Documents\AnimationDesk\projects\project_<timestamp>`; efeitos antigos mantêm a
+  pasta salva. **New Project** cria outra pasta; **Reload Project** grava
+  `comp.json` e pede ao painel CEP a recaptura do preview; se a pasta tem
+  `comp.json` mas não tem `project.tsv`, o app cria um projeto vazio com as
+  settings/preview da comp.
 - **Fundo transparente**: o efeito não copia mais o layer de origem — com Enable ON
   o output é alpha 0 + desenhos (sólido some); com Enable OFF o sólido volta.
   Testado: ON = 0,35% de cobertura (desenho), OFF = branco 100% (sólido).
