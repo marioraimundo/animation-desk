@@ -1,6 +1,6 @@
 # Backlog — Animation Desk
 
-Atualizado em 25/11/2026, após a sessão de project path por efeito + auto-refresh via CEP e os comandos de exposição/paint.
+Atualizado em 30/11/2026, após a modularização da UI, testes em paralelo e seleção múltipla de vértices.
 
 ## Concluído nesta sessão
 
@@ -39,7 +39,12 @@ Atualizado em 25/11/2026, após a sessão de project path por efeito + auto-refr
 - App reempacotado em `Documents\AnimationDesk\AnimationDesk.exe` com o token
   de auto-refresh.
 - Testes: `--test`, `--test-modifiers`, `--test-xsheet`, `--test-layout`,
-  `--test-comp`, `--test-preview`, `--test-paint` e `--test-persist` passando.
+  `--test-comp`, `--test-preview`, `--test-paint`, `--test-vertex` e `--test-persist` passando.
+- **Infra**: repositório público no GitHub (`marioraimundo/animation-desk`), README,
+  `docs/INSTALL.md` e `docs/MANUAL.md`; UI dividida em 25 fragmentos em
+  `spikes/cep-canvas/src/` com build `scripts/build-ui.js`; `npm run test:all`
+  roda a suíte inteira em paralelo (userData e cópias de projeto isoladas) e
+  `scripts/build-app.ps1` empacota/instala de forma reproduzível.
 - **Xsheet** (`X` ou Timeline/Xsheet no toolbar): grid vertical com uma coluna por
   layer, uma linha por frame, nome do desenho na célula inicial, linha de
   continuidade nos holds, badges K/B/I, linha do frame atual e clique que leva o
@@ -113,7 +118,8 @@ Atualizado em 25/11/2026, após a sessão de project path por efeito + auto-refr
    Controls.
 3. Reabrir o painel **Animation Desk** (Window > Extensions) ou reiniciar o AE
    para carregar a UI nova: Ink, Hide lines, paleta editável, Light Table,
-   Import Image, renomear desenhos, brush ring e arrastar exposição/blocos.
+   Import Image, renomear desenhos, brush ring, Close Gap/Invisible Stroke,
+   seleção múltipla de vértices e arrastar exposição/blocos.
 4. Instalar builds futuros do `.aex` (UAC). O atalho **Instalar Animation Desk
    (admin)** está na área de trabalho.
 
@@ -129,9 +135,9 @@ Atualizado em 25/11/2026, após a sessão de project path por efeito + auto-refr
    vertical para exposição feitos. Próximo: seleção por coluna e drag entre colunas.
 7. **Contour/Centerline**: seleção múltipla de vértices com Shift feita. Faltam
    lasso de vértices, Show Contour Editor Control e Pencil Editor com textura.
-8. **Paint/Ink**: Paint Unpainted, Unpaint, Ink e Hide lines feitos. Próximo:
-   Close Gap dedicado, Stroke invisível, stencil/overlay brush, edit
-   gradient/texture e Repaint explícito (hoje o Paint já repinta a zona).
+8. **Paint/Ink**: Paint Unpainted, Unpaint, Ink, Hide lines, Close Gap e
+   Invisible Stroke feitos. Próximo: stencil/overlay brush, edit gradient/texture
+   e Repaint explícito (hoje o Paint já repinta a zona).
 9. **Guides**: ruler, isometric e perspectiva 1/3/4/5 pontos.
 10. **Brushes**: texturas/dual brush/dinâmicas do ABR, scattering.
 11. **Vector editável de verdade**: formas paramétricas + contorno.
@@ -145,6 +151,7 @@ Atualizado em 25/11/2026, após a sessão de project path por efeito + auto-refr
 ## Comandos úteis
 
 ```powershell
+npm run test:all
 npm run app -- --test
 npm run app -- --test-modifiers
 npm run app -- --test-xsheet
@@ -152,10 +159,11 @@ npm run app -- --test-layout
 npm run app -- --test-comp
 npm run app -- --test-preview
 npm run app -- --test-paint
+npm run app -- --test-vertex
 npm run app -- "<tempDir>" --test-persist
 
-npx electron-packager app/build-src AnimationDesk --platform=win32 --arch=x64 `
-  --electron-version=45.4.1 --out=app/dist --overwrite
+# Build/instalação reproduzível
+powershell -ExecutionPolicy Bypass -File scripts\build-app.ps1 -Install -InstallCep
 
 # Auto-refresh (painel CEP, sem admin)
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-cep.ps1
@@ -165,4 +173,5 @@ Resultados dos testes:
 
 - `Documents\AnimationDesk\test-result.json`
 - `Documents\AnimationDesk\test-modifiers-result.json`
+- `Documents\AnimationDesk\test-vertex-result.json`
 - `<tempDir>\test-persist-result.json`
