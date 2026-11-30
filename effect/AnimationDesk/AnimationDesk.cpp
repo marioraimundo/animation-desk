@@ -13,6 +13,7 @@
 #include <mutex>
 #include <atomic>
 #include <filesystem>
+#include <chrono>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
@@ -867,8 +868,11 @@ static void RequestCompPreview(const std::string& projectDir)
 
     std::ofstream out((dir + "\\preview-request.json").c_str(), std::ios::trunc);
     if (!out.is_open()) return;
+    long long now = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
     out << "{\n";
-    out << "  \"token\": " << GetTickCount64() << ",\n";
+    out << "  \"token\": " << now << ",\n";
+    out << "  \"requestedAt\": " << now << ",\n";
     out << "  \"projectDir\": \"" << JsonEscape(projectDir) << "\"\n";
     out << "}\n";
 }

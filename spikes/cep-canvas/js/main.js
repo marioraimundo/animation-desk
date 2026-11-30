@@ -7942,6 +7942,14 @@
           if (request && request.token !== undefined) {
             if (lastPreviewToken === null) {
               lastPreviewToken = request.token;
+              var requestedAt = Number(request.requestedAt || request.token) || 0;
+              var fresh = !requestedAt || (Date.now() - requestedAt) < 10 * 60 * 1000;
+              if (fresh && request.projectDir) {
+                var previewMeta = path.join(request.projectDir, 'preview', 'preview.json');
+                if (!fs.existsSync(previewMeta)) {
+                  captureCompPreviewNow(request.projectDir);
+                }
+              }
             } else if (request.token !== lastPreviewToken) {
               lastPreviewToken = request.token;
               if (request.projectDir) captureCompPreviewNow(request.projectDir);
