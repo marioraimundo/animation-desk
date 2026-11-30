@@ -299,6 +299,7 @@ static PF_Err DoClick(
         if (mouse_down.h >= 14 && mouse_down.h <= 234 &&
             mouse_down.v >= 34 && mouse_down.v <= 66) {
             std::wstring appPath = GetCompanionAppPath();
+            AD_PrepareProjectForLaunch(in_data);
             std::wstring projectDir = AD_GetProjectDirW(in_data);
             std::wstring manifestPath = GetManifestPathW(in_data);
             std::wstring quotedProject = L"\"" + projectDir + L"\"";
@@ -309,6 +310,7 @@ static PF_Err DoClick(
             } else {
                 ShellExecuteW(NULL, L"open", L"notepad.exe", quotedManifest.c_str(), NULL, SW_SHOWNORMAL);
             }
+            out_data->out_flags |= PF_OutFlag_REFRESH_UI;
         }
 
         // Project folder: left + 14, top + 72, 220 x 28

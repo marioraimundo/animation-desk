@@ -187,14 +187,14 @@ Reinicie o AE depois.
    - Deixe **Auto-refresh** ligado.
 5. Clique em **Launch Animation Desk**.
    - O app abre maximizado.
-   - Se a pasta tiver `comp.json` mas ainda não tiver `project.tsv`, ele cria um projeto vazio com a resolução/FPS/duração da comp e carrega o preview quando existir.
+   - Se a pasta tiver `comp.json` mas ainda não tiver `project.tsv`, ele cria um projeto vazio com a resolução/FPS/duração da comp e carrega o preview das layers abaixo do sólido quando existir.
    - Se não houver `comp.json`/`project.tsv`, ele carrega o exemplo.
 6. Desenhe na timeline/Xsheet e use **Ctrl+S**.
    - O app grava, fecha e traz o AE para frente.
    - Com o painel CEP aberto, o efeito atualiza sozinho.
    - Sem o painel, clique em **Reload Project** no Effect Controls.
 7. O output do efeito é **transparente**: só os desenhos aparecem. Para ter fundo, coloque uma layer de fundo abaixo do solid com o efeito.
-8. Para ver a comp como referência dentro do app, abra o painel CEP e use **View > Reload AE Comp Preview**.
+8. Para (re)capturar as layers abaixo do sólido como referência dentro do app, abra o painel CEP e use **View > Reload AE Comp Preview**.
 
 ## 6. Auto-refresh e preview da comp
 
@@ -202,7 +202,7 @@ Reinicie o AE depois.
 - Com o painel **Animation Desk** aberto no AE, ele detecta o token, incrementa o parâmetro interno **Refresh Token (internal)** do efeito e força o recache.
 - **Reload Project** no Effect Controls grava `comp.json`, solicita ao painel a recaptura do preview da comp e força o rerender.
 - Se o painel estiver fechado, o AE não recebe o token; use **Reload Project**.
-- O preview da comp é capturado pelo painel (o layer do efeito é desativado durante a captura) e aparece como layer **AE Comp Preview** no app. O layer é apenas referência: não é salvo no `project.tsv` e não é renderizado pelo efeito.
+- O preview é capturado pelo painel mostrando **somente as layers abaixo do sólido com o efeito** (o sólido e tudo acima dele são desativados durante a captura) e aparece como layer **AE Comp Preview** no app. O layer é apenas referência: não é salvo no `project.tsv` e não é renderizado pelo efeito.
 - A captura usa a comp ativa no AE (ou a primeira comp com o efeito) e amostra comps longas em passos para não gerar centenas de PNGs.
 
 ## 7. Atualização

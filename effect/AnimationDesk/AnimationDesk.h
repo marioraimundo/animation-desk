@@ -49,6 +49,7 @@ std::string AD_GetProjectDir(PF_InData* in_data);
 std::wstring AD_GetProjectDirW(PF_InData* in_data);
 bool AD_SetProjectDir(PF_InData* in_data, const std::wstring& path);
 bool AD_NewProject(PF_InData* in_data);
+std::string AD_PrepareProjectForLaunch(PF_InData* in_data);
 
 #define AD_EFFECT_NAME "Animation Desk"
 #define AD_MATCH_NAME "ADBE AnimationDesk"

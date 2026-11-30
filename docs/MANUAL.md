@@ -20,6 +20,7 @@ Painéis podem ser escondidos com **Hide Panels / Panels**, flutuados com **⧉*
 
 - O projeto vive em uma pasta própria em `Documents\AnimationDesk\projects\project_<timestamp>`.
 - **Cada nova instância do efeito** ganha uma pasta nova automaticamente; efeitos já existentes mantêm a pasta salva no `sequence_data`.
+- **Launch Animation Desk** prepara um projeto novo se a pasta ainda não tem `project.tsv` (ou se é a pasta legada compartilhada), grava as settings da comp e solicita o preview das layers abaixo do sólido.
 - **New Project** no Effect Controls cria outra pasta, grava `comp.json` e pede ao painel CEP para capturar o preview da comp.
 - **Reload Project** atualiza `comp.json`, pede a recaptura do preview e força o AE a reler o projeto; não apaga a animação existente.
 - Se a pasta tiver `comp.json` mas ainda não tiver `project.tsv`, o app cria um **projeto vazio** com as settings da comp e carrega o preview quando existir; o `project.tsv` é gravado no primeiro Save.
@@ -176,7 +177,7 @@ O layer tem **Hide lines (see fills only)**: mostra só os fills, escondendo as 
 ## 9. Light Table e AE Comp Preview
 
 - **Light Table**: escolha layer + desenho, marque **Pin reference** e ajuste a opacidade. O desenho aparece tingido de azul sob a arte. **Pin current drawing** fixa o desenho selecionado. O estado persiste em `localStorage`.
-- **AE Comp Preview**: o painel CEP captura a comp sem o layer do efeito e o app cria um layer de referência **AE Comp Preview** (travado, 55%). Ele não é salvo no projeto nem renderizado pelo AE.
+- **AE Comp Preview**: o painel CEP captura **apenas as layers abaixo do sólido com o efeito** (o sólido e as layers acima dele ficam ocultos durante a captura) e o app cria um layer de referência **AE Comp Preview** (travado, 55%). Ele não é salvo no projeto nem renderizado pelo AE.
 - No app, use **View > Reload AE Comp Preview** (com o painel CEP aberto e uma comp ativa no AE).
 
 ## 10. Importar imagem

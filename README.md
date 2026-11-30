@@ -27,7 +27,7 @@ Animação 2D **frame a frame** dentro do After Effects, no modelo **Mocha-like*
 - Onion Skin avançado, marks Key/Breakdown/In-between e renomear desenhos com duplo clique.
 
 **Referência e composição**
-- **AE Comp Preview**: o painel CEP captura a comp sem o layer do efeito e o app mostra como layer de referência.
+- **AE Comp Preview**: o painel CEP captura **as layers abaixo do sólido com o efeito** e o app mostra como layer de referência.
 - **Light Table**: fixa um desenho de qualquer layer como referência azul.
 - **Import Image** por seletor ou arrastando PNG/JPG para a janela.
 - Guides (grid, terços, centro, safe area, perspectiva 2 pontos), Flip View, pan e zoom.
@@ -58,7 +58,7 @@ flowchart LR
   APP -.->|"refresh.json"| CEP
 ```
 
-O **Project Folder** é escolhido no Effect Controls e é a fonte de verdade do projeto. Cada **nova instância do efeito** ganha automaticamente uma pasta própria em `Documents\AnimationDesk\projects\project_<timestamp>` (efeitos já existentes mantêm a pasta salva). O botão **New Project** cria outra pasta e pede o preview da comp; **Reload Project** atualiza `comp.json` e solicita a recaptura do preview.
+O **Project Folder** é escolhido no Effect Controls e é a fonte de verdade do projeto. Cada **nova instância do efeito** ganha automaticamente uma pasta própria em `Documents\AnimationDesk\projects\project_<timestamp>` (efeitos já existentes mantêm a pasta salva). **Launch Animation Desk** prepara um projeto novo se a pasta ainda não tem `project.tsv` (ou se ainda é a pasta legada compartilhada), grava as settings da comp e solicita o preview. O botão **New Project** cria outra pasta; **Reload Project** atualiza `comp.json` e solicita a recaptura do preview.
 
 ## Requisitos
 

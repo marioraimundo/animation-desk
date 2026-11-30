@@ -313,15 +313,21 @@ function AD_captureCompPreviewInner(projectDir, maxFrames) {
   if (!comp) return "no-comp";
 
   var effectLayer = AD_findEffectLayer(comp);
-  var wasEnabled = null;
+  var hiddenLayers = [];
   if (effectLayer) {
-    wasEnabled = effectLayer.enabled;
-    effectLayer.enabled = false;
+    // O preview deve mostrar apenas o que está ABAIXO do sólido com o efeito.
+    for (var hiddenIndex = 1; hiddenIndex <= effectLayer.index; hiddenIndex++) {
+      var hiddenLayer = comp.layer(hiddenIndex);
+      hiddenLayers.push({ layer: hiddenLayer, enabled: hiddenLayer.enabled });
+      hiddenLayer.enabled = false;
+    }
   }
 
   var folder = new Folder(projectDir + "/preview");
   if (!folder.exists && !folder.create()) {
-    if (effectLayer) effectLayer.enabled = wasEnabled;
+    for (var restoreFail = 0; restoreFail < hiddenLayers.length; restoreFail++) {
+      hiddenLayers[restoreFail].layer.enabled = hiddenLayers[restoreFail].enabled;
+    }
     return "no-folder";
   }
 
@@ -366,8 +372,8 @@ function AD_captureCompPreviewInner(projectDir, maxFrames) {
       }
     }
   } finally {
-    if (effectLayer && wasEnabled !== null) {
-      effectLayer.enabled = wasEnabled;
+    for (var restore = 0; restore < hiddenLayers.length; restore++) {
+      hiddenLayers[restore].layer.enabled = hiddenLayers[restore].enabled;
     }
   }
 

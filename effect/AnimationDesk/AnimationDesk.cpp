@@ -888,6 +888,35 @@ bool AD_NewProject(PF_InData* in_data)
     return true;
 }
 
+std::string AD_PrepareProjectForLaunch(PF_InData* in_data)
+{
+    std::string dir = AD_GetProjectDir(in_data);
+    if (dir.empty()) return dir;
+
+    std::string legacy = GetDefaultProjectDir();
+    bool isLegacy = (_stricmp(dir.c_str(), legacy.c_str()) == 0);
+    bool hasManifest = false;
+    try {
+        hasManifest = std::filesystem::exists(std::filesystem::path(dir) / "project.tsv");
+    } catch (...) {
+        hasManifest = false;
+    }
+
+    if (isLegacy || !hasManifest) {
+        if (isLegacy) {
+            std::string created = CreateUniqueProjectDir();
+            if (!created.empty()) {
+                std::wstring wide(created.begin(), created.end());
+                if (AD_SetProjectDir(in_data, wide)) dir = created;
+            }
+        }
+        WriteCompSettings(in_data, dir);
+        RequestCompPreview(dir);
+    }
+
+    return dir;
+}
+
 static PF_Err Render(PF_InData* in_data, PF_OutData* out_data, PF_ParamDef* params[], PF_LayerDef* output)
 {
     if (!params[AD_ENABLE]->u.bd.value) {
